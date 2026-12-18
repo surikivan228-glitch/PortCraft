@@ -1,0 +1,308 @@
+<Window x:Class="PortHole.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PortHole — Minecraft Tunnel"
+        Width="520" Height="640"
+        MinWidth="460" MinHeight="560"
+        Background="{StaticResource BgBrush}"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse Width="10" Height="10" Fill="{StaticResource AccentBrush}" Margin="0,0,9,0"/>
+                <TextBlock Text="PORTHOLE"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           FontWeight="Bold"
+                           FontSize="15"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border CornerRadius="12" Padding="10,4" Margin="0,0,8,0"
+                        Background="#132D20">
+                    <TextBlock Text="{Binding StatusBadge}"
+                               Foreground="{StaticResource AccentBrush}"
+                               FontSize="12"
+                               FontWeight="SemiBold"/>
+                </Border>
+                <Button Content="Главная" Style="{StaticResource GhostButton}" Margin="0,0,4,0"
+                        Command="{Binding SwitchTabCommand}" CommandParameter="Main"/>
+                <Button Content="Комната" Style="{StaticResource GhostButton}" Margin="0,0,4,0"
+                        Command="{Binding SwitchTabCommand}" CommandParameter="Room"/>
+                <Button Content="⚙" Style="{StaticResource GhostButton}" Margin="0,0,4,0" ToolTip="Настройки"
+                        Command="{Binding SwitchTabCommand}" CommandParameter="Settings"/>
+                <Button Content="Лог" Style="{StaticResource GhostButton}" ToolTip="Журнал"
+                        Command="{Binding SwitchTabCommand}" CommandParameter="Logs"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Body -->
+        <Grid Grid.Row="1">
+            <!-- MAIN TAB -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActiveTab}" Value="Main">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+
+                <TextBlock Text="Minecraft Tunnel"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           FontSize="26" FontWeight="Bold"/>
+                <TextBlock Text="PLAY TOGETHER"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="12" Margin="0,2,0,18"/>
+
+                <!-- Local Port Card -->
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Локальный порт Minecraft"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <TextBox Text="{Binding PortInput, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource DarkTextBox}"
+                                     FontSize="24" FontWeight="Bold"
+                                     Width="160" HorizontalAlignment="Left"/>
+                            <TextBlock Text="Введи порт из Minecraft LAN"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="12" Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="1" Content="Найти порт"
+                                Style="{StaticResource GhostButton}"
+                                VerticalAlignment="Center"
+                                Command="{Binding DiscoverPortCommand}"/>
+                    </Grid>
+                </Border>
+
+                <!-- Primary Action Button -->
+                <Button Content="{Binding PrimaryButtonText}"
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0,0,0,14"
+                        Command="{Binding ToggleTunnelCommand}"/>
+
+                <!-- Friend Address Card -->
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Адрес для друзей"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <TextBlock Text="{Binding PublicAddress}"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontSize="20" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding StatusMessage}"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="1" Content="{Binding CopyButtonText}"
+                                Style="{StaticResource GhostButton}"
+                                VerticalAlignment="Center"
+                                Command="{Binding CopyAddressCommand}"/>
+                    </Grid>
+                </Border>
+
+                <!-- Metrics -->
+                <Grid Margin="2,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Подключено игроков" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,4"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ConnectedPlayers}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" Margin="0,4"/>
+
+                    <TextBlock Grid.Row="1" Text="Тип соединения" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,4"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ConnectionType}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" Margin="0,4"/>
+
+                    <TextBlock Grid.Row="2" Text="Задержка (ping)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,4"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PingText}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" Margin="0,4"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- ROOM TAB -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActiveTab}" Value="Room">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+
+                <TextBlock Text="Моя комната" Foreground="{StaticResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,0,0,14"/>
+
+                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Код приглашения" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                            <TextBlock Text="{Binding InviteCode}" Foreground="{StaticResource AccentBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Копировать" Style="{StaticResource GhostButton}" Margin="0,0,6,0" Command="{Binding CopyInviteCommand}"/>
+                            <Button Content="Отозвать" Style="{StaticResource GhostButton}" Command="{Binding RevokeInviteCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="Участники" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="2,0,0,8"/>
+                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="12">
+                    <ItemsControl ItemsSource="{Binding Participants}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14"/>
+                                    <Border Grid.Column="1" Background="#132D20" CornerRadius="8" Padding="8,2">
+                                        <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </StackPanel>
+
+            <!-- SETTINGS TAB -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActiveTab}" Value="Settings">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+
+                <StackPanel>
+                    <TextBlock Text="Настройки" Foreground="{StaticResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,0,0,14"/>
+
+                    <TextBlock Text="Relay-сервер (VPS IP или домен)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding ServerHost}" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Порт FRP (обычно 7000)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding FrpServerPort}" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="URL API комнат (например http://vps:8080)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding ApiBaseUrl}" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Токен доступа (хранится в DPAPI)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding AccessToken}" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Путь к frpc.exe" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding FrpcExecutablePath}" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="90"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Название комнаты" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding RoomName}" Style="{StaticResource DarkTextBox}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Макс. игроков" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding MaxPlayers}" Style="{StaticResource DarkTextBox}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox Content="Автопереподключение при обрыве" IsChecked="{Binding AutoReconnect}" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4"/>
+                    <CheckBox Content="Использовать только Relay (без P2P)" IsChecked="{Binding RelayOnly}" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4"/>
+                    <CheckBox Content="Запускать вместе с Windows" IsChecked="{Binding LaunchWithWindows}" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,14"/>
+
+                    <Button Content="Сохранить настройки" Style="{StaticResource PrimaryButton}" Command="{Binding SaveSettingsCommand}"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- LOGS TAB -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActiveTab}" Value="Logs">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Margin="0,0,0,10">
+                    <TextBlock Text="Журнал событий" Foreground="{StaticResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold"/>
+                    <Button Content="Очистить" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Command="{Binding ClearLogsCommand}"/>
+                </Grid>
+
+                <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="10">
+                    <ListBox ItemsSource="{Binding Logs}" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextSecondaryBrush}" FontFamily="Consolas" FontSize="11">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Formatted}" TextWrapping="Wrap" Margin="0,2"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Footer -->
+        <TextBlock Grid.Row="2" Text="PortHole 1.0 • P2P + FRP Relay (TLS) • Без модов Minecraft"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   FontSize="11" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+    </Grid>
+</Window>

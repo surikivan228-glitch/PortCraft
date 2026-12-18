@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  frps:
+    image: snowdreamtech/frps:latest
+    container_name: porthole-frps
+    restart: unless-stopped
+    volumes:
+      - ./frps.toml:/etc/frp/frps.toml:ro
+      - ./certs:/certs:ro
+    ports:
+      - "7000:7000/tcp"
+      - "25565-25665:25565-25665/tcp"
+
+  porthole-api:
+    build:
+      context: ./PortHole.Server
+    container_name: porthole-api
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - PortHole__PublicHost=YOUR_VPS_IP_OR_DOMAIN
+      - PortHole__ApiToken=CHANGE_ME_STRONG_RANDOM_TOKEN
+      - PortHole__PortRangeStart=25565
+      - PortHole__PortRangeEnd=25665
+    ports:
+      - "8080:8080/tcp"

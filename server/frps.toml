@@ -1,0 +1,20 @@
+# PortHole Relay Server (FRP - Fast Reverse Proxy)
+bindPort = 7000
+
+auth.method = "token"
+auth.token = "CHANGE_ME_STRONG_RANDOM_TOKEN"
+
+# Restricted range for Minecraft public ports only
+allowPorts = [
+  { start = 25565, end = 25665 }
+]
+
+# Mandatory TLS encryption
+transport.tls.force = true
+transport.tls.certFile = "/certs/server.crt"
+transport.tls.keyFile = "/certs/server.key"
+
+# Keep-alive & limits
+transport.maxPoolCount = 16
+log.level = "info"
+log.maxDays = 7

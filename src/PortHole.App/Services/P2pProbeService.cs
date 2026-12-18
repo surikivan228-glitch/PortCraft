@@ -35,7 +35,7 @@ public sealed class P2pProbeService
                 var resp = await udp.ReceiveAsync(cts.Token);
                 var parsed = ParseXorMappedAddress(resp.Buffer);
                 if (parsed is not null)
-                    return (true, parsed.Value.Address.ToString(), parsed.Value.Port);
+                    return (true, parsed.Address.ToString(), parsed.Port);
             }
             catch
             {
